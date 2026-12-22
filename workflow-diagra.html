@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG workflow diagram</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f8fa;
+    --ink: #1b2330;
+    --muted: #5d6879;
+    --line: #8a94a6;
+    --step: #ffffff;
+    --step-edge: #aab3c2;
+    --llm: #e3efff;
+    --llm-edge: #3b78c4;
+    --stop: #fdeeda;
+    --stop-edge: #c98a2b;
+    --start: #e7f4ea;
+    --start-edge: #3f8f57;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181f;
+      --ink: #e8ecf3;
+      --muted: #98a2b3;
+      --line: #6c778a;
+      --step: #1e2430;
+      --step-edge: #3a4456;
+      --llm: #17314f;
+      --llm-edge: #6aa6ea;
+      --stop: #3a2c15;
+      --stop-edge: #d9a24a;
+      --start: #17321f;
+      --start-edge: #62b97c;
+    }
+  }
+  body {
+    margin: 0;
+    padding: 24px 16px 40px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  main { max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 20px; color: var(--muted); font-size: 0.95rem; }
+  .scroll { overflow-x: auto; }
+  svg { width: 100%; min-width: 620px; height: auto; display: block; }
+  .box { fill: var(--step); stroke: var(--step-edge); stroke-width: 1.5; }
+  .box.llm { fill: var(--llm); stroke: var(--llm-edge); }
+  .box.stop { fill: var(--stop); stroke: var(--stop-edge); }
+  .box.start { fill: var(--start); stroke: var(--start-edge); }
+  .name { font-size: 15px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+  .desc { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+  .ev { font-size: 12px; fill: var(--muted); font-style: italic; }
+  .arrow { stroke: var(--line); stroke-width: 1.6; fill: none; marker-end: url(#head); }
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; font-size: 0.9rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .swatch { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid; }
+  .swatch.step { background: var(--step); border-color: var(--step-edge); }
+  .swatch.llm { background: var(--llm); border-color: var(--llm-edge); }
+  .swatch.stop { background: var(--stop); border-color: var(--stop-edge); }
+  .notes { margin-top: 20px; font-size: 0.92rem; line-height: 1.6; }
+  .notes li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>RAG workflow: event-driven flow</h1>
+  <p class="sub">Each box is a step. Each arrow is the event that decides which step runs next.</p>
+
+  <div class="scroll">
+  <svg viewBox="0 0 740 590" role="img" aria-label="Flow diagram of the RAG workflow: validate, retrieve, evaluate, rewrite, synthesize">
+    <defs>
+      <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#8a94a6"/>
+      </marker>
+    </defs>
+
+    <rect class="box start" x="200" y="12" width="200" height="40" rx="20"/>
+    <text class="name" x="300" y="37">StartEvent (question)</text>
+    <path class="arrow" d="M300 52 V90"/>
+
+    <rect class="box" x="200" y="90" width="200" height="50" rx="8"/>
+    <text class="name" x="300" y="112">validate</text>
+    <text class="desc" x="300" y="129">is the question empty?</text>
+    <path class="arrow" d="M300 140 V190"/>
+    <text class="ev" x="312" y="170">QueryEvent</text>
+
+    <path class="arrow" d="M200 115 H150"/>
+    <rect class="box stop" x="12" y="92" width="138" height="46" rx="23"/>
+    <text class="desc" x="81" y="112" style="fill:var(--ink)">Stop</text>
+    <text class="desc" x="81" y="127">empty question</text>
+
+    <rect class="box" x="200" y="190" width="200" height="50" rx="8"/>
+    <text class="name" x="300" y="212">retrieve</text>
+    <text class="desc" x="300" y="229">vector search in Pinecone</text>
+    <path class="arrow" d="M300 240 V290"/>
+    <text class="ev" x="312" y="270">RetrievedEvent</text>
+
+    <rect class="box" x="200" y="290" width="200" height="50" rx="8"/>
+    <text class="name" x="300" y="312">evaluate</text>
+    <text class="desc" x="300" y="329">best score vs. 0.40</text>
+
+    <path class="arrow" d="M300 340 V410"/>
+    <text class="ev" x="312" y="368">ReadyEvent</text>
+    <text class="ev" x="312" y="384">score ≥ 0.40</text>
+
+    <path class="arrow" d="M200 315 H150"/>
+    <rect class="box stop" x="12" y="290" width="138" height="50" rx="25"/>
+    <text class="desc" x="81" y="311" style="fill:var(--ink)">Stop</text>
+    <text class="desc" x="81" y="326">no relevant info</text>
+    <text class="ev" x="12" y="360">second try, score &lt; 0.40</text>
+
+    <path class="arrow" d="M400 315 H520"/>
+    <text class="ev" x="410" y="305">RewriteEvent</text>
+    <text class="ev" x="410" y="334">first try, score &lt; 0.40</text>
+    <rect class="box llm" x="520" y="290" width="200" height="50" rx="8"/>
+    <text class="name" x="620" y="312">rewrite</text>
+    <text class="desc" x="620" y="329">LLM translates the question</text>
+    <path class="arrow" d="M620 290 V215 H400"/>
+    <text class="ev" x="418" y="207">QueryEvent (English query)</text>
+
+    <rect class="box llm" x="200" y="410" width="200" height="50" rx="8"/>
+    <text class="name" x="300" y="432">synthesize</text>
+    <text class="desc" x="300" y="449">LLM writes the answer</text>
+    <path class="arrow" d="M300 460 V510"/>
+    <text class="ev" x="312" y="490">StopEvent</text>
+
+    <rect class="box stop" x="200" y="510" width="200" height="44" rx="22"/>
+    <text class="name" x="300" y="537">answer + sources</text>
+  </svg>
+  </div>
+
+  <div class="legend">
+    <span><i class="swatch step"></i>step without LLM</span>
+    <span><i class="swatch llm"></i>step with LLM call</span>
+    <span><i class="swatch stop"></i>end of the flow</span>
+  </div>
+
+  <ul class="notes">
+    <li><b>Loop:</b> when the first search is weak, <code>rewrite</code> sends an English query back to <code>retrieve</code>. It runs once.</li>
+    <li><b>Threshold:</b> 0.40 was chosen from test questions. Relevant ones scored 0.44 to 0.48, unrelated ones 0.22 to 0.33.</li>
+  </ul>
+</main>
+</body>
+</html>
